@@ -414,6 +414,67 @@ println!(<span class="str">"{} {:?}"</span>, ci.subject.unwrap(), ci.status);</c
 
 ---
 
+> JVM clients &middot; consume the SDK from JitPack
+## No publish step: JitPack builds the SDK into a Maven artifact on demand.
+```html
+<div class="codecols">
+  <pre><span class="lang">Maven &middot; pom.xml</span><code class="block">&lt;repositories&gt;
+  &lt;repository&gt;
+    &lt;id&gt;jitpack.io&lt;/id&gt;
+    &lt;url&gt;https://jitpack.io&lt;/url&gt;
+  &lt;/repository&gt;
+&lt;/repositories&gt;
+
+&lt;dependency&gt;
+  &lt;groupId&gt;com.github.davido&lt;/groupId&gt;
+  &lt;artifactId&gt;gerrit-sdk-java&lt;/artifactId&gt;
+  &lt;version&gt;v3.16.0-SNAPSHOT&lt;/version&gt;
+&lt;/dependency&gt;</code></pre>
+  <pre><span class="lang">Bazel &middot; rules_jvm_external</span><code class="block">maven.install(
+    artifacts = [
+        <span class="str">"com.github.davido:gerrit-sdk-java:v3.16.0-SNAPSHOT"</span>],
+    repositories = [
+        <span class="str">"https://jitpack.io"</span>,
+        <span class="str">"https://repo1.maven.org/maven2"</span>],
+)
+
+<span class="cm"># BUILD.bazel</span>
+java_binary(
+    deps = [<span class="str">"@maven//:com_github_davido_gerrit_sdk_java"</span>],
+)</code></pre>
+</div>
+```
+- **JitPack needs no release pipeline:** it builds `davido/gerrit-sdk-java` at the requested tag or commit into a Maven artifact on first request. The Java SDK builds with Maven, the Kotlin SDK with Gradle.
+- Swap in `gerrit-sdk-kotlin` for the Kotlin SDK. A Gerrit plugin, itself a Bazel project, depends on it the same way.
+- **Trigger a build by asking for it:** push a tag or commit to GitHub, then the first Maven or Bazel resolve, or a visit to `jitpack.io/#davido/gerrit-sdk-java`, makes JitPack clone that ref and build it. The artifact is cached, so later resolves are instant.
+~ One coordinate, two build systems. Pin a tag like `v3.16.0-SNAPSHOT`, or a commit SHA for full reproducibility.
+@ JVM clients
+
+---
+
+> The same call, in Java and Kotlin &middot; `live-exercised`
+## One generated ChangesApi, two JVM languages.
+```html
+<div class="codecols">
+  <pre><span class="lang">Java</span><code class="block">ChangesApi api = <span class="kw">new</span> ChangesApi(
+    GerritXssiInterceptor.<span class="fn">newClient</span>(base));
+
+ChangeInfo ci = api.<span class="fn">getChangesChangeId</span>(
+    change, null, null, OPTIONS);  <span class="cm">// ChangeInfo</span>
+System.out.println(ci.getSubject());</code></pre>
+  <pre><span class="lang">Kotlin</span><code class="block"><span class="kw">val</span> api = ChangesApi(
+    base, GerritXssiInterceptor.<span class="fn">client</span>())
+
+<span class="kw">val</span> ci = api.<span class="fn">getChangesChangeId</span>(
+    change, o = OPTIONS)  <span class="cm">// ChangeInfo</span>
+println(ci.subject)</code></pre>
+</div>
+```
+~ Same generated `getChangesChangeId`, same typed `ChangeInfo`. `GerritXssiInterceptor` (an OkHttp interceptor) strips Gerrit's `)]}'` guard, the one Gerrit-specific step. Both `get-change-detail` examples print the same colored summary as the Python and Rust twins.
+@ Java + Kotlin
+
+---
+
 > Chapter 5 &middot; The agent layer
 # gerrit-openapi-mcp
 ~ The first optional consumer. A FastMCP bridge turns every spec operation into an MCP tool, gated by execution profiles so write authority comes from policy and ACLs, not prompt text. Generated interface, guarded access.
