@@ -155,10 +155,37 @@ openapi_endpoint_report(
 
 ---
 
+> The source &middot; `rest-api-changes.txt` &middot; hand-written
+## Where the prose comes from: the REST API docs.
+```html
+<pre><span class="lang">Documentation/rest-api-changes.txt &middot; [[get-change]]</span><code class="block"><span class="kw">=== Get Change</span>
+--
+'GET /changes/{change-id}'
+--
+
+<span class="ty">Retrieves a change.</span>
+
+<span class="ty">Additional fields can be obtained by adding `o` parameters, each
+option requires more database lookups and slows down the query
+response time to the client so they are generally disabled by
+default. Fields are described in link:#list-changes[Query Changes].</span>
+
+<span class="cm">.Request / .Response  -- example blocks become the 200 Example Value</span>
+
+<span class="ty">Historical state of the change can be retrieved by specifying the
+`meta=SHA-1` parameter. This will use a historical NoteDb snapshot
+to populate ChangeInfo. If the SHA-1 is not reachable as a NoteDb
+state, status code 412 is returned.</span></code></pre>
+```
+~ The miner keeps **both** teal prose runs: the lead paragraphs **and** the trailing `meta=SHA-1` note that sits *after* the example block, dropping only the inter-example glue. Link macros like `link:#list-changes[...]` collapse to their text.
+@ Docs: source
+
+---
+
 > Borrowed from the docs &middot; the viewer &middot; `live-exercised`
-## The description is the handwritten REST prose.
-!img assets/viewer-getchange-params.png | Swagger UI: GET /changes/{change-id} Get change, with description and parameters | big
-~ "Retrieves a single change as a ChangeInfo entity..." is lifted verbatim from `rest-api-changes.txt`. The parameters (`change-id`, `o`, `meta`) come from the binding and its args4j options.
+## The description is that prose, rendered verbatim.
+!img assets/viewer-getchange-params.png | Swagger UI: GET /changes/{change-id} Get change, showing the three-paragraph description and the change-id, o, meta parameters | big
+~ All three paragraphs match the source above, word for word: the two lead paragraphs plus the trailing `meta=SHA-1` / `412` note. The parameters (`change-id`, `o`, `meta`) come from the binding and its args4j options.
 @ Docs: description
 
 ---
