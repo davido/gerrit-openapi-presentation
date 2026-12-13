@@ -133,25 +133,41 @@ openapi_endpoint_report(
 ---
 
 > One endpoint through the pipeline &middot; `live-exercised`
-## `get(CHANGE_KIND,"topic")` becomes `getChangesChangeIdTopic`.
+## `get(CHANGE_KIND)` becomes `getChangesChangeId`.
 ```html
 <div class="flow" style="flex-wrap:wrap">
-  <div class="node"><div class="nt">1 · binding</div><div class="nm">get(CHANGE_KIND,"topic")<br>.to(GetTopic.class)</div></div>
+  <div class="node"><div class="nt">1 · binding</div><div class="nm">get(CHANGE_KIND)<br>.to(GetChange.class)</div></div>
   <div class="arrow">&rarr;</div>
-  <div class="node"><div class="nt">2 · path + view</div><div class="nm">/changes/{change-id}/topic<br>RestReadView&lt;ChangeResource&gt;</div></div>
+  <div class="node"><div class="nt">2 · path + view</div><div class="nm">/changes/{change-id}<br>RestReadView&lt;ChangeResource&gt;</div></div>
   <div class="arrow">&rarr;</div>
-  <div class="node"><div class="nt">3 · schema</div><div class="nm">Response&lt;String&gt;<br>inline {"type":"string"}</div></div>
+  <div class="node"><div class="nt">3 · schema</div><div class="nm">Response&lt;ChangeInfo&gt;<br>$ref: ChangeInfo</div></div>
   <div class="arrow">&rarr;</div>
-  <div class="node"><div class="nt">4 · prose (docs)</div><div class="nm">rest-api-changes.txt:1126<br>"Get Topic"</div></div>
+  <div class="node"><div class="nt">4 · prose (docs)</div><div class="nm">rest-api-changes.txt:549<br>description + example</div></div>
   <div class="arrow">&rarr;</div>
-  <div class="node hub"><div class="nt">5 · operation</div><div class="nm">getChangesChangeIdTopic</div></div>
+  <div class="node hub"><div class="nt">5 · operation</div><div class="nm">getChangesChangeId</div></div>
 </div>
 ```
-- **Stages 1 to 3** come from the code binding at `ChangeRestApiModule.java:188`: verb, kind, segment, the view, and its response type.
-- **Stage 4** pulls prose from the docs: the miner lifts `rest-api-changes.txt:1126` ("Retrieves the topic of a change.") into `summary` and `description`.
-- **Stage 5** merges them. `Response<String>` yields an **inline string schema, no `$ref`** (the sibling `PUT` uses `$ref: TopicInput`).
-~ Structure from the binding, prose from the docs. The merged operation is byte-identical to its slice.
+- **Stages 1 to 3** come from the code binding at `ChangeRestApiModule.java:64`: verb, kind, the view, and its `ChangeInfo` response.
+- **Stage 4** pulls prose from the docs, both **description and example**: the miner lifts `rest-api-changes.txt` ("Retrieves a single change...") and the example `ChangeInfo` block into the schema.
+- **Stage 5** merges them. `Response<ChangeInfo>` yields a `$ref: ChangeInfo` carrying that example, which the viewer renders as its **Example Value**.
+~ Structure from the binding, prose and example from the docs. The merged operation is byte-identical to its slice.
 @ One endpoint
+
+---
+
+> Borrowed from the docs &middot; the viewer &middot; `live-exercised`
+## The description is the handwritten REST prose.
+!img assets/viewer-getchange-params.png | Swagger UI: GET /changes/{change-id} Get change, with description and parameters | big
+~ "Retrieves a single change as a ChangeInfo entity..." is lifted verbatim from `rest-api-changes.txt`. The parameters (`change-id`, `o`, `meta`) come from the binding and its args4j options.
+@ Docs: description
+
+---
+
+> Borrowed from the docs &middot; the viewer &middot; `live-exercised`
+## The Example Value is the doc's example response.
+!img assets/viewer-getchange-example.png | Swagger UI: 200 response Example Value, a ChangeInfo for Implementing Feature X | big
+~ The `200` Example Value ("Implementing Feature X", project `myProject`, `_number` 3965) is the example block mined from the `rest-api-changes.txt` Get Change section and attached to the `ChangeInfo` schema.
+@ Docs: example
 
 ---
 
