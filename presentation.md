@@ -395,6 +395,30 @@ openapi_plugin_spec(
 
 ---
 
+> The viewer &middot; where the assets come from
+## No npm: Swagger UI and the spec are pinned `http_file` archives.
+```html
+<pre><span class="lang">plugins/gerrit-openapi-viewer/external_plugin_deps.MODULE.bazel</span><code class="block"><span class="cm"># Swagger UI assets (WebJar from Maven Central -- no npm).</span>
+http_file(
+    name = <span class="str">"swagger_ui_dist_webjar"</span>,
+    downloaded_file_path = <span class="str">"swagger-ui-dist.jar"</span>,
+    sha256 = <span class="str">"dc17b0b4...c3344b"</span>,
+    urls = [<span class="str">"https://repo1.maven.org/maven2/org/webjars/npm/swagger-ui-dist/5.34.1/swagger-ui-dist-5.34.1.jar"</span>],
+)
+
+<span class="cm"># The gerrit-openapi release bundle (spec + domain slices); refresh with update.sh.</span>
+http_file(
+    name = <span class="str">"gerrit_openapi_bundle"</span>,
+    downloaded_file_path = <span class="str">"openapi-json-bundle.zip"</span>,
+    sha256 = <span class="str">"8d0877eb...696004"</span>,
+    urls = [<span class="str">"https://github.com/davido/gerrit-openapi/releases/download/v3.16.0-SNAPSHOT/openapi-json-bundle-3.16.0-SNAPSHOT.zip"</span>],
+)</code></pre>
+```
+~ Two `http_file` archives, each pinned by `sha256` -- no npm, no `package.json`, no network beyond these URLs. **Swagger UI** is a WebJar from **Maven Central**; the **spec bundle** is the **gerrit-openapi GitHub release** (`update.sh` refreshes the sha). Both unzip into the plugin's `static/` at build time.
+@ Viewer: externals
+
+---
+
 > Chapter 4 &middot; Distribution
 # Distribution & SDKs
 ~ `gerrit-openapi` publishes the composed spec as a versioned bundle, and OpenAPI Generator turns it into seven typed SDKs across six languages (Go, Java, Kotlin, Python, Rust, TypeScript, plus a checks SDK). Generated models, thin authored adapters.
